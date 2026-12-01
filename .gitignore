@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Environment variables
+.env
+backend/.env
+
+# Uploaded documents
+backend/storage/
+
+# Vector database
+backend/chroma_data/
+
+# IDE
+.vscode/
+.idea/
