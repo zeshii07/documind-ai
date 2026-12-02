@@ -1,0 +1,68 @@
+
+{
+  "dataset_name": "DocuMind AI Initial RAG Evaluation",
+  "version": "1.0",
+  "description": "Initial ground-truth dataset for evaluating DocuMind AI retrieval.",
+  "tests": [
+    {
+      "id": "RAG-001",
+      "question": "Which embedding model does DocuMind AI use?",
+      "expected_relevant_chunks": [
+        {
+          "document_id": "4",
+          "chunk_index": 0
+        }
+      ],
+      "expected_answer": "DocuMind AI uses nomic-embed-text as its embedding model.",
+      "category": "direct_fact",
+      "is_answerable": true
+    },
+    {
+      "id": "RAG-002",
+      "question": "What is nomic-embed-text used for?",
+      "expected_relevant_chunks": [
+        {
+          "document_id": "4",
+          "chunk_index": 0
+        }
+      ],
+      "expected_answer": "It is used to generate embeddings for text in DocuMind AI.",
+      "category": "paraphrased_question",
+      "is_answerable": true
+    },
+    {
+      "id": "RAG-003",
+      "question": "Which database stores document metadata?",
+      "expected_relevant_chunks": [
+        {
+          "document_id": "4",
+          "chunk_index": 0
+        }
+      ],
+      "expected_answer": "PostgreSQL stores document metadata.",
+      "category": "direct_fact",
+      "is_answerable": true
+    },
+    {
+      "id": "RAG-004",
+      "question": "Which vector database does this platform use?",
+      "expected_relevant_chunks": [
+        {
+          "document_id": "4",
+          "chunk_index": 0
+        }
+      ],
+      "expected_answer": "DocuMind AI uses ChromaDB for vector storage.",
+      "category": "paraphrased_question",
+      "is_answerable": true
+    },
+    {
+      "id": "RAG-005",
+      "question": "What is the weather in Multan?",
+      "expected_relevant_chunks": [],
+      "expected_answer": null,
+      "category": "unanswerable",
+      "is_answerable": false
+    }
+  ]
+}

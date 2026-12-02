@@ -8,6 +8,10 @@ class Settings(BaseSettings):
     POSTGRES_PORT: int = 5432
     POSTGRES_DB: str
 
+    # Local development only
+    DEV_MODE: bool = False
+    DEV_USER_ID: int | None = None
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore"

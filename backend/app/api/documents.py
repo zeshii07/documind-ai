@@ -1,4 +1,5 @@
 
+import logging
 from pathlib import Path
 from uuid import uuid4
 
@@ -11,7 +12,6 @@ from fastapi import (
     Query,
     UploadFile
 )
-
 from sqlalchemy.orm import Session
 
 from app.database.postgres import get_db
@@ -21,11 +21,12 @@ from app.schemas.document import DocumentResponse
 from app.services.document_processing_service import (
     process_document_file
 )
-
 from app.services.vectore_store_service import (
     vector_store_service
 )
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api/documents",
@@ -38,6 +39,45 @@ STORAGE_DIR = BASE_DIR / "storage"
 MAX_FILE_SIZE = 10 * 1024 * 1024
 
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
+
+
+# --------------------------------------------------
+# HELPER: INDEX DOCUMENT CHUNKS
+# --------------------------------------------------
+
+def index_document_chunks(
+    document: Document,
+    db: Session
+) -> dict:
+
+    database_chunks = (
+        db.query(DocumentChunk)
+        .filter(
+            DocumentChunk.document_id == document.id
+        )
+        .order_by(DocumentChunk.chunk_index.asc())
+        .all()
+    )
+
+    if not database_chunks:
+        raise ValueError("No processed chunks found for this document.")
+
+    chunks = [
+        {
+            "chunk_index": chunk.chunk_index,
+            "page_number": chunk.page_number,
+            "content": chunk.content
+        }
+        for chunk in database_chunks
+    ]
+
+    result = vector_store_service.index_chunks(
+        chunks=chunks,
+        document_id=str(document.id),
+        user_id=str(document.user_id)
+    )
+
+    return result
 
 
 # --------------------------------------------------
@@ -96,18 +136,18 @@ async def upload_document(
 
     file_path = user_storage / unique_filename
 
-    file_path.write_bytes(content)
-
-    document = Document(
-        user_id=user_id,
-        filename=original_filename,
-        storage_path=str(file_path.relative_to(BASE_DIR)),
-        file_type=extension.lstrip("."),
-        file_size=len(content),
-        status="pending"
-    )
-
     try:
+        file_path.write_bytes(content)
+
+        document = Document(
+            user_id=user_id,
+            filename=original_filename,
+            storage_path=str(file_path.relative_to(BASE_DIR)),
+            file_type=extension.lstrip("."),
+            file_size=len(content),
+            status="pending"
+        )
+
         db.add(document)
         db.commit()
         db.refresh(document)
@@ -117,7 +157,11 @@ async def upload_document(
     except Exception:
         db.rollback()
         file_path.unlink(missing_ok=True)
-        raise
+        logger.exception("Document upload failed")
+        raise HTTPException(
+            status_code=500,
+            detail="Document upload failed."
+        )
 
     finally:
         await file.close()
@@ -147,7 +191,7 @@ def get_documents(
 
 
 # --------------------------------------------------
-# 3. PROCESS UPLOADED DOCUMENT
+# 3. PROCESS AND AUTOMATICALLY INDEX DOCUMENT
 # --------------------------------------------------
 
 @router.post("/{document_id}/process")
@@ -176,8 +220,9 @@ def process_uploaded_document(
     document.error_message = None
     db.commit()
 
-    try:
+    # STAGE 1: EXTRACT, CLEAN AND CHUNK
 
+    try:
         result = process_document_file(
             document.storage_path,
             document.file_type
@@ -188,7 +233,6 @@ def process_uploaded_document(
         ).delete(synchronize_session=False)
 
         for item in result["chunks"]:
-
             chunk = DocumentChunk(
                 document_id=document.id,
                 chunk_index=item["chunk_index"],
@@ -196,7 +240,6 @@ def process_uploaded_document(
                 content=item["content"],
                 char_count=item["char_count"]
             )
-
             db.add(chunk)
 
         document.status = "completed"
@@ -204,16 +247,7 @@ def process_uploaded_document(
 
         db.commit()
 
-        return {
-            "message": "Document processed successfully",
-            "document_id": document.id,
-            "status": document.status,
-            "total_chunks": result["total_chunks"],
-            "extracted_characters": result["extracted_characters"]
-        }
-
     except Exception as error:
-
         db.rollback()
 
         failed_document = db.get(Document, document_id)
@@ -223,14 +257,52 @@ def process_uploaded_document(
             failed_document.error_message = str(error)[:2000]
             db.commit()
 
+        logger.exception("Document processing failed")
+
         raise HTTPException(
             status_code=422,
             detail=f"Document processing failed: {error}"
         ) from error
 
+    # STAGE 2: AUTOMATICALLY INDEX IN CHROMADB
+
+    try:
+        indexing_result = index_document_chunks(
+            document=document,
+            db=db
+        )
+
+    except Exception as error:
+        logger.exception(
+            "Document was processed but vector indexing failed"
+        )
+
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "Document processing succeeded, but vector indexing "
+                "failed. You can retry using the /index endpoint. "
+                f"Reason: {str(error)}"
+            )
+        ) from error
+
+    return {
+        "message": "Document processed and indexed successfully",
+        "document_id": document.id,
+        "filename": document.filename,
+        "processing_status": "completed",
+        "indexing_status": indexing_result["status"],
+        "total_chunks": result["total_chunks"],
+        "extracted_characters": result["extracted_characters"],
+        "indexed_chunks": indexing_result["indexed_chunks"],
+        "removed_obsolete_chunks": indexing_result[
+            "removed_obsolete_chunks"
+        ]
+    }
+
 
 # --------------------------------------------------
-# 4. INDEX DOCUMENT CHUNKS IN CHROMADB
+# 4. MANUAL INDEXING / RETRY ENDPOINT
 # --------------------------------------------------
 
 @router.post("/{document_id}/index")
@@ -239,8 +311,6 @@ def index_document(
     user_id: int = Query(...),
     db: Session = Depends(get_db)
 ):
-
-    # Step 1: Find document and verify ownership.
 
     document = (
         db.query(Document)
@@ -257,51 +327,16 @@ def index_document(
             detail="Document not found"
         )
 
-    # Step 2: Ensure document has been processed.
-
     if document.status != "completed":
         raise HTTPException(
             status_code=409,
             detail="Document must be processed before indexing."
         )
 
-    # Step 3: Retrieve actual chunks from PostgreSQL.
-
-    database_chunks = (
-        db.query(DocumentChunk)
-        .filter(
-            DocumentChunk.document_id == document.id
-        )
-        .order_by(DocumentChunk.chunk_index.asc())
-        .all()
-    )
-
-    if not database_chunks:
-        raise HTTPException(
-            status_code=409,
-            detail="No processed chunks found for this document."
-        )
-
-    # Step 4: Convert SQLAlchemy objects into dictionaries.
-
-    chunks = []
-
-    for chunk in database_chunks:
-
-        chunks.append({
-            "chunk_index": chunk.chunk_index,
-            "page_number": chunk.page_number,
-            "content": chunk.content
-        })
-
-    # Step 5: Generate embeddings and save vectors.
-
     try:
-
-        result = vector_store_service.index_chunks(
-            chunks=chunks,
-            document_id=str(document.id),
-            user_id=str(document.user_id)
+        result = index_document_chunks(
+            document=document,
+            db=db
         )
 
         return {
@@ -315,9 +350,16 @@ def index_document(
             "status": "success"
         }
 
+    except ValueError as error:
+        raise HTTPException(
+            status_code=409,
+            detail=str(error)
+        ) from error
+
     except Exception as error:
+        logger.exception("Manual document indexing failed")
 
         raise HTTPException(
             status_code=502,
-            detail=f"Document indexing failed: {str(error)}"
+            detail="Document indexing failed. Please try again."
         ) from error

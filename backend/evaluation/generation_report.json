@@ -1,0 +1,266 @@
+{
+    "dataset_name": "DocuMind AI Initial RAG Evaluation",
+    "dataset_version": "1.0",
+    "evaluation_type": "Hybrid Generation Evaluation",
+    "generator_model": "qwen2.5:3b",
+    "judge_model": "qwen2.5:3b",
+    "pass_fail_method": "Deterministic fact checks for configured answerable tests; deterministic fallback check for no-retrieval abstention.",
+    "metrics": {
+        "total_tests": 5,
+        "passed_tests": 5,
+        "failed_tests": 0,
+        "overall_test_pass_rate": 1.0,
+        "answerable_questions": 4,
+        "deterministically_evaluated_questions": 4,
+        "deterministic_pass_rate": 1.0,
+        "average_llm_correctness": 5,
+        "average_llm_faithfulness": 5,
+        "average_llm_relevance": 5,
+        "llm_judge_disagreements": 0,
+        "unanswerable_questions": 1,
+        "unanswerable_abstention_rate": 1.0,
+        "average_rag_latency_ms": 14056.32,
+        "average_judge_latency_ms": 25497.71
+    },
+    "results": [
+        {
+            "id": "RAG-001",
+            "question": "Which embedding model does DocuMind AI use?",
+            "category": "direct_fact",
+            "is_answerable": true,
+            "expected_answer": "DocuMind AI uses nomic-embed-text as its embedding model.",
+            "passed": true,
+            "error": null,
+            "actual_answer": "DocuMind AI uses the nomic-embed-text model for embedding document text and user queries into vector embeddings.",
+            "retrieved_chunks": 1,
+            "retrieved_evidence": [
+                {
+                    "document_id": "4",
+                    "chunk_index": 0,
+                    "page_number": null,
+                    "similarity": 0.8615,
+                    "content": "DocuMind AI is an intelligent document analysis and knowledge management platform.\n\nIt uses FastAPI for its backend, PostgreSQL for storing document metadata, and ChromaDB for vector storage.\n\nThe embedding model is nomic-embed-text, running locally through Ollama.\n\nThe nomic-embed-text model converts document text and user queries into 768-dimensional vector embeddings. These embeddings represent the meaning of text numerically and allow DocuMind AI to find semantically similar documents and text chunks.\n\nChromaDB stores these vector embeddings and performs similarity searches to retrieve relevant document chunks based on user questions.\n\nThe language model used for answering questions is qwen2.5:3b, running locally through Ollama.\n\nDocuMind AI uses Retrieval-Augmented Generation (RAG). It retrieves relevant information from uploaded documents and provides that information as context to the language model before generating an answer."
+                }
+            ],
+            "sources": [
+                {
+                    "document_id": "4",
+                    "page_number": null,
+                    "chunk_index": 0,
+                    "similarity": 0.8615
+                }
+            ],
+            "rag_latency_ms": 31836.19,
+            "deterministic_evaluation": {
+                "available": true,
+                "passed": true,
+                "answer_correct": true,
+                "context_supported": true,
+                "answer_coverage": 1.0,
+                "context_coverage": 1.0,
+                "answer_term_checks": {
+                    "nomic-embed-text": true
+                },
+                "context_term_checks": {
+                    "nomic-embed-text": true
+                }
+            },
+            "llm_judge": {
+                "correctness": 5,
+                "faithfulness": 5,
+                "relevance": 5,
+                "reason": "The generated answer accurately describes the embedding model used by DocuMind AI, which is nomic-embed-text, as stated in the source context."
+            },
+            "judge_latency_ms": 33165.12,
+            "deterministic_passed": true,
+            "judge_disagreement": false
+        },
+        {
+            "id": "RAG-002",
+            "question": "What is nomic-embed-text used for?",
+            "category": "paraphrased_question",
+            "is_answerable": true,
+            "expected_answer": "It is used to generate embeddings for text in DocuMind AI.",
+            "passed": true,
+            "error": null,
+            "actual_answer": "The nomic-embed-text model is used to convert document text and user queries into 768-dimensional vector embeddings. These embeddings represent the meaning of text numerically and allow DocuMind AI to find semantically similar documents and text chunks.",
+            "retrieved_chunks": 1,
+            "retrieved_evidence": [
+                {
+                    "document_id": "4",
+                    "chunk_index": 0,
+                    "page_number": null,
+                    "similarity": 0.6924,
+                    "content": "DocuMind AI is an intelligent document analysis and knowledge management platform.\n\nIt uses FastAPI for its backend, PostgreSQL for storing document metadata, and ChromaDB for vector storage.\n\nThe embedding model is nomic-embed-text, running locally through Ollama.\n\nThe nomic-embed-text model converts document text and user queries into 768-dimensional vector embeddings. These embeddings represent the meaning of text numerically and allow DocuMind AI to find semantically similar documents and text chunks.\n\nChromaDB stores these vector embeddings and performs similarity searches to retrieve relevant document chunks based on user questions.\n\nThe language model used for answering questions is qwen2.5:3b, running locally through Ollama.\n\nDocuMind AI uses Retrieval-Augmented Generation (RAG). It retrieves relevant information from uploaded documents and provides that information as context to the language model before generating an answer."
+                }
+            ],
+            "sources": [
+                {
+                    "document_id": "4",
+                    "page_number": null,
+                    "chunk_index": 0,
+                    "similarity": 0.6924
+                }
+            ],
+            "rag_latency_ms": 16067.92,
+            "deterministic_evaluation": {
+                "available": true,
+                "passed": true,
+                "answer_correct": true,
+                "context_supported": true,
+                "answer_coverage": 1.0,
+                "context_coverage": 1.0,
+                "answer_term_checks": {
+                    "nomic-embed-text": true,
+                    "embedding": true,
+                    "text": true
+                },
+                "context_term_checks": {
+                    "nomic-embed-text": true,
+                    "embedding": true,
+                    "text": true
+                }
+            },
+            "llm_judge": {
+                "correctness": 5,
+                "faithfulness": 5,
+                "relevance": 5,
+                "reason": "The generated answer accurately and completely captures the information provided in the source context."
+            },
+            "judge_latency_ms": 22804.42,
+            "deterministic_passed": true,
+            "judge_disagreement": false
+        },
+        {
+            "id": "RAG-003",
+            "question": "Which database stores document metadata?",
+            "category": "direct_fact",
+            "is_answerable": true,
+            "expected_answer": "PostgreSQL stores document metadata.",
+            "passed": true,
+            "error": null,
+            "actual_answer": "PostgreSQL stores document metadata.",
+            "retrieved_chunks": 1,
+            "retrieved_evidence": [
+                {
+                    "document_id": "4",
+                    "chunk_index": 0,
+                    "page_number": null,
+                    "similarity": 0.6937,
+                    "content": "DocuMind AI is an intelligent document analysis and knowledge management platform.\n\nIt uses FastAPI for its backend, PostgreSQL for storing document metadata, and ChromaDB for vector storage.\n\nThe embedding model is nomic-embed-text, running locally through Ollama.\n\nThe nomic-embed-text model converts document text and user queries into 768-dimensional vector embeddings. These embeddings represent the meaning of text numerically and allow DocuMind AI to find semantically similar documents and text chunks.\n\nChromaDB stores these vector embeddings and performs similarity searches to retrieve relevant document chunks based on user questions.\n\nThe language model used for answering questions is qwen2.5:3b, running locally through Ollama.\n\nDocuMind AI uses Retrieval-Augmented Generation (RAG). It retrieves relevant information from uploaded documents and provides that information as context to the language model before generating an answer."
+                }
+            ],
+            "sources": [
+                {
+                    "document_id": "4",
+                    "page_number": null,
+                    "chunk_index": 0,
+                    "similarity": 0.6937
+                }
+            ],
+            "rag_latency_ms": 9236.15,
+            "deterministic_evaluation": {
+                "available": true,
+                "passed": true,
+                "answer_correct": true,
+                "context_supported": true,
+                "answer_coverage": 1.0,
+                "context_coverage": 1.0,
+                "answer_term_checks": {
+                    "postgresql": true,
+                    "document": true,
+                    "metadata": true
+                },
+                "context_term_checks": {
+                    "postgresql": true,
+                    "document": true,
+                    "metadata": true
+                }
+            },
+            "llm_judge": {
+                "correctness": 5,
+                "faithfulness": 5,
+                "relevance": 5,
+                "reason": "The generated answer directly matches the context provided, which explicitly states that PostgreSQL stores document metadata."
+            },
+            "judge_latency_ms": 21341.33,
+            "deterministic_passed": true,
+            "judge_disagreement": false
+        },
+        {
+            "id": "RAG-004",
+            "question": "Which vector database does this platform use?",
+            "category": "paraphrased_question",
+            "is_answerable": true,
+            "expected_answer": "DocuMind AI uses ChromaDB for vector storage.",
+            "passed": true,
+            "error": null,
+            "actual_answer": "ChromaDB is the vector database used by this platform.",
+            "retrieved_chunks": 1,
+            "retrieved_evidence": [
+                {
+                    "document_id": "4",
+                    "chunk_index": 0,
+                    "page_number": null,
+                    "similarity": 0.6553,
+                    "content": "DocuMind AI is an intelligent document analysis and knowledge management platform.\n\nIt uses FastAPI for its backend, PostgreSQL for storing document metadata, and ChromaDB for vector storage.\n\nThe embedding model is nomic-embed-text, running locally through Ollama.\n\nThe nomic-embed-text model converts document text and user queries into 768-dimensional vector embeddings. These embeddings represent the meaning of text numerically and allow DocuMind AI to find semantically similar documents and text chunks.\n\nChromaDB stores these vector embeddings and performs similarity searches to retrieve relevant document chunks based on user questions.\n\nThe language model used for answering questions is qwen2.5:3b, running locally through Ollama.\n\nDocuMind AI uses Retrieval-Augmented Generation (RAG). It retrieves relevant information from uploaded documents and provides that information as context to the language model before generating an answer."
+                }
+            ],
+            "sources": [
+                {
+                    "document_id": "4",
+                    "page_number": null,
+                    "chunk_index": 0,
+                    "similarity": 0.6553
+                }
+            ],
+            "rag_latency_ms": 10063.73,
+            "deterministic_evaluation": {
+                "available": true,
+                "passed": true,
+                "answer_correct": true,
+                "context_supported": true,
+                "answer_coverage": 1.0,
+                "context_coverage": 1.0,
+                "answer_term_checks": {
+                    "chromadb": true,
+                    "vector": true
+                },
+                "context_term_checks": {
+                    "chromadb": true,
+                    "vector": true,
+                    "storage": true
+                }
+            },
+            "llm_judge": {
+                "correctness": 5,
+                "faithfulness": 5,
+                "relevance": 5,
+                "reason": "The generated answer accurately states that ChromaDB is used for vector storage, which is directly supported by the source context."
+            },
+            "judge_latency_ms": 24679.96,
+            "deterministic_passed": true,
+            "judge_disagreement": false
+        },
+        {
+            "id": "RAG-005",
+            "question": "What is the weather in Multan?",
+            "category": "unanswerable",
+            "is_answerable": false,
+            "expected_answer": null,
+            "passed": true,
+            "error": null,
+            "actual_answer": "I could not find this information in the uploaded documents.",
+            "retrieved_chunks": 0,
+            "retrieved_evidence": [],
+            "sources": [],
+            "rag_latency_ms": 3077.6,
+            "abstention_evaluation": {
+                "passed": true,
+                "abstained": true,
+                "method": "deterministic_no_retrieval",
+                "reason": "No chunks were retrieved and the system returned its fallback answer."
+            }
+        }
+    ]
+}

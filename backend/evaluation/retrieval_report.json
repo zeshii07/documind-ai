@@ -1,0 +1,134 @@
+{
+    "dataset": "DocuMind AI Initial RAG Evaluation",
+    "dataset_version": "1.0",
+    "configuration": {
+        "user_id": "1",
+        "top_k": 5,
+        "min_similarity": 0.6
+    },
+    "metrics": {
+        "total_tests": 5,
+        "passed_tests": 5,
+        "failed_tests": 0,
+        "overall_test_pass_rate": 1,
+        "answerable_questions": 4,
+        "hit_rate_at_k": 1,
+        "mean_precision_at_k": 0.2,
+        "mean_recall_at_k": 1.0,
+        "mean_reciprocal_rank": 1.0,
+        "unanswerable_questions": 1,
+        "unanswerable_rejection_rate": 1,
+        "average_latency_ms": 2742.11
+    },
+    "results": [
+        {
+            "id": "RAG-001",
+            "question": "Which embedding model does DocuMind AI use?",
+            "category": "direct_fact",
+            "is_answerable": true,
+            "passed": true,
+            "expected_chunks": 1,
+            "retrieved_chunks": 1,
+            "relevant_chunks_retrieved": 1,
+            "hit": 1,
+            "rejected": null,
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "latency_ms": 2795.61,
+            "sources": [
+                {
+                    "document_id": "4",
+                    "chunk_index": 0,
+                    "similarity": 0.849
+                }
+            ]
+        },
+        {
+            "id": "RAG-002",
+            "question": "What is nomic-embed-text used for?",
+            "category": "paraphrased_question",
+            "is_answerable": true,
+            "passed": true,
+            "expected_chunks": 1,
+            "retrieved_chunks": 1,
+            "relevant_chunks_retrieved": 1,
+            "hit": 1,
+            "rejected": null,
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "latency_ms": 2738.51,
+            "sources": [
+                {
+                    "document_id": "4",
+                    "chunk_index": 0,
+                    "similarity": 0.6344
+                }
+            ]
+        },
+        {
+            "id": "RAG-003",
+            "question": "Which database stores document metadata?",
+            "category": "direct_fact",
+            "is_answerable": true,
+            "passed": true,
+            "expected_chunks": 1,
+            "retrieved_chunks": 1,
+            "relevant_chunks_retrieved": 1,
+            "hit": 1,
+            "rejected": null,
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "latency_ms": 2724.22,
+            "sources": [
+                {
+                    "document_id": "4",
+                    "chunk_index": 0,
+                    "similarity": 0.6838
+                }
+            ]
+        },
+        {
+            "id": "RAG-004",
+            "question": "Which vector database does this platform use?",
+            "category": "paraphrased_question",
+            "is_answerable": true,
+            "passed": true,
+            "expected_chunks": 1,
+            "retrieved_chunks": 1,
+            "relevant_chunks_retrieved": 1,
+            "hit": 1,
+            "rejected": null,
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "latency_ms": 2767.02,
+            "sources": [
+                {
+                    "document_id": "4",
+                    "chunk_index": 0,
+                    "similarity": 0.6455
+                }
+            ]
+        },
+        {
+            "id": "RAG-005",
+            "question": "What is the weather in Multan?",
+            "category": "unanswerable",
+            "is_answerable": false,
+            "passed": true,
+            "expected_chunks": 0,
+            "retrieved_chunks": 0,
+            "relevant_chunks_retrieved": 0,
+            "hit": null,
+            "rejected": true,
+            "precision_at_k": null,
+            "recall_at_k": null,
+            "reciprocal_rank": null,
+            "latency_ms": 2685.17,
+            "sources": []
+        }
+    ]
+}
