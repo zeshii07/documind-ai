@@ -22,13 +22,11 @@ class VectorStoreService:
         document_id = str(document_id)
         user_id = str(user_id)
 
-        # Sort chunks by their original index.
         chunks = sorted(
             chunks,
             key=lambda chunk: chunk["chunk_index"]
         )
 
-        # Check for duplicate chunk indexes.
         chunk_indices = [
             chunk["chunk_index"] for chunk in chunks
         ]
@@ -36,11 +34,9 @@ class VectorStoreService:
         if len(chunk_indices) != len(set(chunk_indices)):
             raise ValueError("Duplicate chunk indexes found.")
 
-        # Extract and validate chunk text.
         texts = []
 
         for chunk in chunks:
-
             content = chunk["content"]
 
             if not content or not content.strip():
@@ -48,7 +44,6 @@ class VectorStoreService:
 
             texts.append(content)
 
-        # Step 1: Generate embeddings using Ollama.
         embeddings = self.embedding_service.generate_embeddings(
             texts,
             batch_size=64,
@@ -60,7 +55,6 @@ class VectorStoreService:
                 "Embedding count does not match chunk count."
             )
 
-        # Step 2: Generate deterministic IDs and metadata.
         ids = []
         metadatas = []
 
@@ -89,8 +83,6 @@ class VectorStoreService:
 
             metadatas.append(metadata)
 
-        # Step 3: Find existing vectors for this document.
-        # IMPORTANT: Multiple conditions require $and.
         existing = self.collection.get(
             where={
                 "$and": [
@@ -103,7 +95,6 @@ class VectorStoreService:
         existing_ids = set(existing["ids"])
         new_ids = set(ids)
 
-        # Step 4: Insert or update vectors.
         self.collection.upsert(
             ids=ids,
             embeddings=embeddings,
@@ -111,7 +102,6 @@ class VectorStoreService:
             metadatas=metadatas
         )
 
-        # Step 5: Delete old chunks that no longer exist.
         obsolete_ids = list(existing_ids - new_ids)
 
         if obsolete_ids:
@@ -125,6 +115,40 @@ class VectorStoreService:
             "status": "success"
         }
 
+    # --------------------------------------------------
+    # DELETE ALL VECTORS FOR A DOCUMENT
+    # --------------------------------------------------
 
-# Create reusable service instance.
+    def delete_document_vectors(
+        self,
+        document_id: str,
+        user_id: str
+    ) -> dict:
+
+        document_id = str(document_id)
+        user_id = str(user_id)
+
+        existing = self.collection.get(
+            where={
+                "$and": [
+                    {"document_id": document_id},
+                    {"user_id": user_id}
+                ]
+            }
+        )
+
+        vector_ids = existing.get("ids", [])
+
+        if vector_ids:
+            self.collection.delete(ids=vector_ids)
+
+        return {
+            "document_id": document_id,
+            "user_id": user_id,
+            "deleted_vectors": len(vector_ids),
+            "status": "success"
+        }
+
+
+# Reusable service instance.
 vector_store_service = VectorStoreService()

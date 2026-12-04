@@ -4,20 +4,25 @@ import hashlib
 import hmac
 import secrets
 
+from datetime import datetime, timedelta, timezone
 
-# Password hashing configuration.
+import jwt
+from jwt.exceptions import InvalidTokenError
+
+from app.core.config import settings
+
+
+# -----------------------------------------------
+# PASSWORD SECURITY
+# -----------------------------------------------
+
 HASH_ALGORITHM = "sha256"
 ITERATIONS = 600_000
 SALT_LENGTH = 16
 
 
 def hash_password(password: str) -> str:
-    """
-    Convert a plain-text password into a secure password hash.
-
-    A random salt is generated for every password.
-    The original password is never stored.
-    """
+    """Generate a salted PBKDF2 password hash."""
 
     if not password:
         raise ValueError("Password cannot be empty.")
@@ -46,11 +51,7 @@ def verify_password(
     plain_password: str,
     stored_hash: str
 ) -> bool:
-    """
-    Verify a plain-text password against its stored hash.
-
-    Returns True if the password matches, otherwise False.
-    """
+    """Verify a password against its stored hash."""
 
     try:
         algorithm, iterations, encoded_salt, encoded_hash = (
@@ -92,3 +93,71 @@ def verify_password(
 
     except (ValueError, TypeError, AttributeError):
         return False
+
+
+# -----------------------------------------------
+# JWT TOKEN GENERATION
+# -----------------------------------------------
+
+def create_access_token(
+    subject: str | int,
+    expires_delta: timedelta | None = None
+) -> str:
+    """
+    Create a signed JWT access token.
+
+    The subject identifies the authenticated user.
+    """
+
+    now = datetime.now(timezone.utc)
+
+    if expires_delta is None:
+        expires_delta = timedelta(
+            minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
+        )
+
+    expiration = now + expires_delta
+
+    payload = {
+        "sub": str(subject),
+        "iat": now,
+        "exp": expiration
+    }
+
+    token = jwt.encode(
+        payload,
+        settings.JWT_SECRET_KEY,
+        algorithm=settings.JWT_ALGORITHM
+    )
+
+    return token
+
+
+# -----------------------------------------------
+# JWT TOKEN VERIFICATION
+# -----------------------------------------------
+
+def verify_access_token(token: str) -> dict | None:
+    """
+    Verify JWT signature and expiration.
+
+    Returns the token payload if valid.
+    Returns None if invalid or expired.
+    """
+
+    try:
+        payload = jwt.decode(
+            token,
+            settings.JWT_SECRET_KEY,
+            algorithms=[settings.JWT_ALGORITHM]
+        )
+
+        subject = payload.get("sub")
+
+        if not isinstance(subject, str) or not subject:
+            return None
+
+        return payload
+
+    except InvalidTokenError:
+        return None
